@@ -8,7 +8,7 @@ namespace ClientApp
     {
         static async Task Main()
         {
-            string? token = null; // Используем nullable тип
+            string? token = null; 
             var client = new HttpClient { BaseAddress = new Uri("http://localhost:5000/") };
 
             while (true)
@@ -38,7 +38,7 @@ namespace ClientApp
 
                     var json = await r.Content.ReadFromJsonAsync<JsonElement>();
                     
-                    // ПРАВИЛЬНОЕ извлечение токена
+                    
                     if (json.TryGetProperty("token", out var tokenProperty))
                     {
                         token = tokenProperty.GetString();
@@ -78,17 +78,16 @@ namespace ClientApp
 
                     try
                     {
-                        // 1. Создаем HTTP-клиент с общими настройками
+                        
                         using var httpClient = new HttpClient();
                         httpClient.BaseAddress = new Uri("http://localhost:5000/");
                         
-                        // 2. Устанавливаем заголовок Authorization ПРАВИЛЬНО
-                        // Удаляем возможные пробелы или лишние символы в токене
+                        
                         var cleanToken = token?.Trim();
                         Console.WriteLine($"Токен (первые 50 символов): {cleanToken?.Substring(0, Math.Min(50, cleanToken.Length))}...");
                         Console.WriteLine($"Длина токена: {cleanToken?.Length}");
                         
-                        // Проверяем формат токена
+                       
                         if (!cleanToken?.Contains(".") ?? false)
                         {
                             Console.WriteLine("ОШИБКА: Токен не содержит точку (неверный формат JWT)!");
@@ -97,7 +96,7 @@ namespace ClientApp
                         httpClient.DefaultRequestHeaders.Authorization = 
                             new AuthenticationHeaderValue("Bearer", cleanToken);
                         
-                        // 3. Отправляем запрос
+                        
                         Console.WriteLine($"Отправляем запрос на сортировку...");
                         
                         var requestData = new
@@ -117,7 +116,7 @@ namespace ClientApp
                             var errorContent = await response.Content.ReadAsStringAsync();
                             Console.WriteLine($"Ошибка {response.StatusCode}: {errorContent}");
                             
-                            // Если 401 - возможно токен поврежден
+                            
                             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                             {
                                 Console.WriteLine("Токен недействителен. Попробуйте войти заново.");
@@ -126,7 +125,7 @@ namespace ClientApp
                             continue;
                         }
                         
-                        // 4. Обрабатываем успешный ответ
+                        
                         var responseContent = await response.Content.ReadAsStringAsync();
                         Console.WriteLine($"Успешный ответ: {responseContent}");
                         
